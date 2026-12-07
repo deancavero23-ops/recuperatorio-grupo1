@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo 1 · Demo paso a paso</title>
+<style>
+  :root{
+    --bg:#04070d;
+    --panel:rgba(9,18,32,.88);
+    --line:rgba(0,229,255,.22);
+    --cyan:#00e5ff;
+    --cyan-soft:#7fe9ff;
+    --green:#33ffb2;
+    --red:#ff5c7a;
+    --amber:#ffd166;
+    --text:#dff3fb;
+    --dim:#8fb3c4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(0,229,255,.16), transparent 60%),
+      radial-gradient(700px 500px at 95% 0%, rgba(70,90,255,.14), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    line-height:1.5;
+    padding:28px 16px 64px;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(0,229,255,.045) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(0,229,255,.045) 1px,transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(circle at 50% 20%,#000 0%,transparent 80%);
+  }
+  .wrap{position:relative;z-index:1;max-width:940px;margin:0 auto}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--cyan);border:1px solid var(--line);border-radius:999px;
+    padding:7px 14px;background:rgba(0,229,255,.06);
+    box-shadow:0 0 22px rgba(0,229,255,.12) inset;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  h1{
+    font-size:clamp(28px,6vw,46px);line-height:1.05;margin:18px 0 10px;
+    letter-spacing:-.02em;font-weight:800;
+  }
+  h1 span{display:block;font-size:.42em;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin-top:10px;text-shadow:0 0 18px rgba(0,229,255,.35)}
+  .sub{color:var(--dim);margin:0 0 26px;font-size:14px}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:20px;backdrop-filter:blur(8px);
+    box-shadow:0 12px 40px rgba(0,0,0,.45),0 0 40px rgba(0,229,255,.05) inset;
+  }
+  .control{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:22px}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:190px;flex:1}
+  label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+  input{
+    background:#03070d;border:1px solid rgba(0,229,255,.3);border-radius:10px;
+    color:var(--text);font-size:18px;padding:11px 13px;outline:none;width:100%;
+    font-family:Consolas,monospace;transition:.2s;
+  }
+  input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.14)}
+  button{
+    cursor:pointer;border-radius:10px;border:1px solid rgba(0,229,255,.5);
+    background:linear-gradient(135deg,rgba(0,229,255,.22),rgba(0,120,255,.12));
+    color:#eafcff;font-size:14px;font-weight:700;letter-spacing:.04em;
+    padding:12px 20px;transition:.18s;font-family:inherit;
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 0 22px rgba(0,229,255,.28)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  button.ghost{background:transparent;color:var(--dim)}
+  .status{width:100%;font-size:12px;color:var(--dim);font-family:Consolas,monospace;min-height:18px}
+  .status b{color:var(--cyan)}
+  .steps{display:flex;flex-direction:column;gap:16px}
+  .step{
+    position:relative;background:var(--panel);border:1px solid rgba(0,229,255,.14);
+    border-radius:16px;padding:18px 20px;opacity:.42;transition:.35s;
+    overflow:hidden;
+  }
+  .step::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(var(--cyan),transparent);opacity:0;transition:.35s;
+  }
+  .step.on{opacity:1;border-color:rgba(0,229,255,.45);box-shadow:0 0 30px rgba(0,229,255,.08)}
+  .step.on::before{opacity:1}
+  .step-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .num{
+    flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.35);
+    color:var(--cyan);font-family:Consolas,monospace;font-weight:700;font-size:13px;
+  }
+  .step h2{font-size:15px;margin:0;font-weight:700;letter-spacing:.01em}
+  .step .cmd{
+    font-family:Consolas,monospace;font-size:12.5px;color:var(--cyan-soft);
+    background:#03070d;border:1px solid rgba(0,229,255,.16);border-radius:8px;
+    padding:8px 11px;margin:8px 0;overflow-x:auto;white-space:nowrap;
+  }
+  .out{font-family:Consolas,monospace;font-size:12.5px;color:var(--text)}
+  .out table{border-collapse:collapse;width:100%;margin:8px 0}
+  .out th,.out td{text-align:left;padding:5px 8px;border-bottom:1px solid rgba(0,229,255,.1)}
+  .out th{color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+  .yes{background:rgba(51,255,178,.14);color:var(--green);border:1px solid rgba(51,255,178,.4)}
+  .no{background:rgba(255,92,122,.13);color:var(--red);border:1px solid rgba(255,92,122,.4)}
+  .muted{color:var(--dim)}
+  .big{font-size:22px;font-weight:800;color:#fff;letter-spacing:.02em}
+  .result-box{
+    margin-top:10px;padding:14px 16px;border-radius:12px;
+    border:1px solid rgba(0,229,255,.25);background:rgba(0,229,255,.05);
+  }
+  .result-box.ok{border-color:rgba(51,255,178,.4);background:rgba(51,255,178,.07)}
+  .result-box.bad{border-color:rgba(255,92,122,.4);background:rgba(255,92,122,.06)}
+  .code{margin-top:24px}
+  .code summary{cursor:pointer;color:var(--cyan);font-weight:700;font-size:14px}
+  pre{
+    margin:12px 0 0;padding:16px;border-radius:12px;background:#03070d;
+    border:1px solid rgba(0,229,255,.16);overflow-x:auto;
+    font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;color:#cfeaf5;
+  }
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .links a{
+    color:var(--cyan);text-decoration:none;font-size:13px;font-weight:600;
+    border:1px solid rgba(0,229,255,.3);border-radius:999px;padding:8px 15px;
+    background:rgba(0,229,255,.05);transition:.2s;
+  }
+  .links a:hover{background:rgba(0,229,255,.14);box-shadow:0 0 18px rgba(0,229,255,.2)}
+  footer{margin-top:28px;color:var(--dim);font-size:11.5px;text-align:center;letter-spacing:.05em}
+  .note{font-size:12px;color:var(--dim);margin-top:10px}
+  @media(max-width:560px){
+    body{padding:20px 12px 48px}
+    .panel,.step{padding:15px}
+    .control{flex-direction:column;align-items:stretch}
+    button{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="badge"><span class="dot"></span> Modo demo · Grupo 1</div>
+  <h1>Control de usuarios<span>Recuperatorio práctico</span></h1>
+  <p class="sub">Programación para Seguridad Informática · Docente: Lic. Carlos Pacheco</p>
+
+  <section class="panel control">
+    <div class="field">
+      <label for="limite">Número límite de referencia</label>
+      <input id="limite" type="number" value="2" min="1" max="99" inputmode="numeric">
+    </div>
+    <button id="run">▶ Ejecutar demo</button>
+    <button id="reset" class="ghost">Reiniciar</button>
+    <div class="status" id="status">Listo. Poné un número y tocá <b>Ejecutar demo</b>.</div>
+  </section>
+
+  <section class="steps">
+
+    <article class="step" id="s1">
+      <div class="step-head"><div class="num">01</div><h2>Obtener la lista de usuarios locales</h2></div>
+      <div class="cmd">$usuarios = Get-LocalUser</div>
+      <div class="out" id="o1"><span class="muted">Esperando ejecución...</span></div>
+    </article>
+
+    <article class="step" id="s2">
+      <div class="step-head"><div class="num">02</div><h2>Pedir un número entero como límite</h2></div>
+      <div class="cmd">$limite = [int](Read-Host "Ingrese un número entero")</div>
+      <div class="out" id="o2"><span class="muted">Esperando ejecución...</span></div>
+    </article>
+
+    <article class="step" id="s3">
+      <div class="step-head"><div class="num">03</div><h2>Evaluar las dos condiciones a la vez</h2></div>
+      <div class="cmd">($cantidad -gt $limite) -and ($cantidad -lt 10)</div>
+      <div class="out" id="o3"><span class="muted">Esperando ejecución...</span></div>
+    </article>
+
+    <article class="step" id="s4">
+      <div class="step-head"><div class="num">04</div><h2>Mostrar el mensaje según la condición</h2></div>
+      <div class="cmd">if ($condicion) { ... } else { ... }</div>
+      <div class="out" id="o4"><span class="muted">Esperando ejecución...</span></div>
+    </article>
+
+    <article class="step" id="s5">
+      <div class="step-head"><div class="num">05</div><h2>Cerrar mostrando la versión de PowerShell</h2></div>
+      <div class="cmd">$PSVersionTable.PSVersion</div>
+      <div class="out" id="o5"><span class="muted">Esperando ejecución...</span></div>
+    </article>
+
+  </section>
+
+  <details class="panel code">
+    <summary>Ver el código real del script</summary>
+    <pre id="code"></pre>
+    <div class="links">
+      <a href="Grupo1-Recuperatorio.ps1">Abrir el script .ps1</a>
+      <a href="https://github.com/deancavero23-ops/recuperatorio-grupo1" target="_blank" rel="noopener">Ver el repositorio</a>
+    </div>
+    <p class="note">Esta página es una simulación visual para estudiar y presentar. El programa real es <b>Grupo1-Recuperatorio.ps1</b> y se ejecuta con PowerShell.</p>
+  </details>
+
+  <footer>MATI · demo local · los datos de ejemplo son de esta PC</footer>
+</div>
+
+<script>
+const users = [
+  { n: "Administrador", e: false },
+  { n: "CodexSandboxOffline", e: true },
+  { n: "CodexSandboxOnline", e: true },
+  { n: "DefaultAccount", e: false },
+  { n: "Invitado", e: false },
+  { n: "Pc1", e: true },
+  { n: "WDAGUtilityAccount", e: false }
+];
+
+const code = `# Grupo 1 - Recuperatorio Practico
+$usuarios = Get-LocalUser
+$cantidad = @($usuarios).Count
+
+$limiteTexto = Read-Host "Ingrese un numero entero"
+$limite = [int]$limiteTexto
+
+$condicion = ($cantidad -gt $limite) -and ($cantidad -lt 10)
+
+if ($condicion) {
+    Write-Host "La condicion SE CUMPLE."
+} else {
+    Write-Host "La condicion NO se cumple."
+}
+
+$PSVersionTable.PSVersion`;
+
+document.getElementById("code").textContent = code;
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const steps = [1,2,3,4,5].map(i => $("s" + i));
+const outs  = [1,2,3,4,5].map(i => $("o" + i));
+let running = false;
+
+function reset(){
+  running = false;
+  $("run").disabled = false;
+  $("run").textContent = "▶ Ejecutar demo";
+  steps.forEach(s => s.classList.remove("on"));
+  outs.forEach(o => o.innerHTML = '<span class="muted">Esperando ejecución...</span>');
+  $("status").innerHTML = 'Listo. Poné un número y tocá <b>Ejecutar demo</b>.';
+}
+
+async function run(){
+  if (running) return;
+  running = true;
+  $("run").disabled = true;
+  $("run").textContent = "Ejecutando...";
+  steps.forEach(s => s.classList.remove("on"));
+  outs.forEach(o => o.innerHTML = '<span class="muted">Procesando...</span>');
+
+  let limite = parseInt($("limite").value, 10);
+  if (!Number.isFinite(limite) || limite < 1) limite = 2;
+
+  // Paso 1
+  $("status").innerHTML = 'Ejecutando <b>Get-LocalUser</b>...';
+  steps[0].classList.add("on");
+  await sleep(500);
+  const filas = users.map(u =>
+    `<tr><td>${u.n}</td><td><span class="tag ${u.e ? "yes" : "no"}">${u.e ? "True" : "False"}</span></td></tr>`
+  ).join("");
+  const cantidad = users.length;
+  outs[0].innerHTML = `<table><thead><tr><th>Name</th><th>Enabled</th></tr></thead><tbody>${filas}</tbody></table>
+    <div>Cantidad total de usuarios locales: <span class="big">${cantidad}</span></div>`;
+  await sleep(600);
+
+  // Paso 2
+  $("status").innerHTML = 'Leyendo el número límite...';
+  steps[1].classList.add("on");
+  await sleep(450);
+  outs[1].innerHTML = `Límite ingresado: <span class="big">${limite}</span>`;
+  await sleep(600);
+
+  // Paso 3
+  $("status").innerHTML = 'Comparando con <b>-gt</b> y <b>-lt</b>...';
+  steps[2].classList.add("on");
+  await sleep(450);
+  const mayor = cantidad > limite;
+  const menor = cantidad < 10;
+  const condicion = mayor && menor;
+  outs[2].innerHTML = `
+    <div>${cantidad} -gt ${limite} &nbsp;→&nbsp; <span class="tag ${mayor ? "yes" : "no"}">${mayor}</span></div>
+    <div>${cantidad} -lt 10 &nbsp;&nbsp;&nbsp;→&nbsp; <span class="tag ${menor ? "yes" : "no"}">${menor}</span></div>
+    <div style="margin-top:6px">Resultado con <b>-and</b> → <span class="tag ${condicion ? "yes" : "no"}">${condicion}</span></div>`;
+  await sleep(700);
+
+  // Paso 4
+  $("status").innerHTML = 'Mostrando el resultado...';
+  steps[3].classList.add("on");
+  await sleep(400);
+  outs[3].innerHTML = condicion
+    ? `<div class="result-box ok"><div class="big">La condición SE CUMPLE</div>
+       <div class="muted">La cantidad de usuarios (${cantidad}) es mayor que ${limite} y además es menor que 10.</div></div>`
+    : `<div class="result-box bad"><div class="big">La condición NO se cumple</div>
+       <div class="muted">No es verdad que ${cantidad} sea mayor que ${limite} y menor que 10 al mismo tiempo.</div></div>`;
+  await sleep(700);
+
+  // Paso 5
+  $("status").innerHTML = 'Cerrando con la versión de PowerShell...';
+  steps[4].classList.add("on");
+  await sleep(400);
+  outs[4].innerHTML = `Major  Minor  Build  Revision<br>
+    <span class="big">5 &nbsp;&nbsp;&nbsp;&nbsp; 1 &nbsp;&nbsp;&nbsp; 22621 &nbsp; 6133</span>`;
+  await sleep(300);
+
+  $("status").innerHTML = 'Demo terminada. Podés cambiar el número y volver a ejecutar.';
+  $("run").disabled = false;
+  $("run").textContent = "▶ Ejecutar de nuevo";
+  running = false;
+}
+
+$("run").addEventListener("click", run);
+$("reset").addEventListener("click", reset);
+$("limite").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+</script>
+</body>
+</html>
