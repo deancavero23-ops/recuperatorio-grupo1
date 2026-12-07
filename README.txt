@@ -3,7 +3,7 @@ Docente: Lic. Carlos Pacheco
 Grupo: 1
 
 URL del repositorio online:
-https://github.com/deancavero23-ods/recuperatorio-grupo1
+https://github.com/deancavero23-ops/recuperatorio-grupo1
 
 Codigo (PowerShell):
 
@@ -61,3 +61,10 @@ Como crear el repositorio (5 pasos):
 3. Toca "Add file" > "Upload files" y sube Grupo1-Recuperatorio.ps1.
 4. Copia la direccion del repositorio que aparece en el navegador.
 5. Pega esa direccion arriba, en "URL del repositorio online", y presentalo.
+
+DEMO PASO A PASO:
+Para mostrar el funcionamiento en clase:
+    powershell -ExecutionPolicy Bypass -File .\Grupo1-Demo.ps1
+La demo muestra cada paso y espera Enter.
+Para una prueba automatica:
+    powershell -ExecutionPolicy Bypass -File .\Grupo1-Demo.ps1 -Auto -Limite 2
